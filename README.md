@@ -1,36 +1,265 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🚀 AI CRM CSV Importer
 
-## Getting Started
+An AI-powered CSV Importer built with **Next.js**, **TypeScript**, **Tailwind CSS**, and **React** that intelligently maps CSV data into the **GrowEasy CRM** format.
 
-First, run the development server:
+The application allows users to upload any CSV file, preview the data, confirm the import, and view successfully imported as well as skipped records with an intuitive and responsive interface.
+
+---
+
+## ✨ Features
+
+- 📂 Drag & Drop CSV Upload
+- 👀 CSV Preview before importing
+- 🤖 AI-powered CRM field mapping
+- ✅ Import confirmation dialog
+- 📊 Import progress indicator
+- 📈 Import summary dashboard
+- 📋 CRM Result table
+- ❌ Skipped records report with reasons
+- 🔍 Search records
+- 📱 Fully Responsive Design
+- 🎨 Modern UI built with Tailwind CSS
+
+---
+
+## 🛠 Tech Stack
+
+- **Next.js 15 (App Router)**
+- **React**
+- **TypeScript**
+- **Tailwind CSS**
+- **Papaparse** (CSV Parsing)
+- **React Dropzone** (File Upload)
+- **Lucide React** (Icons)
+
+---
+
+## 📁 Project Structure
+
+```
+app/
+│
+├── api/
+│   └── import/
+│
+├── components/
+│   ├── ConfirmDialog.tsx
+│   ├── EmptyState.tsx
+│   ├── ErrorAlert.tsx
+│   ├── Header.tsx
+│   ├── ImportButton.tsx
+│   ├── ImportProgress.tsx
+│   ├── ImportSummary.tsx
+│   ├── LoadingOverlay.tsx
+│   ├── PreviewTable.tsx
+│   ├── ResultTable.tsx
+│   ├── SearchBar.tsx
+│   ├── SkippedRecordsTable.tsx
+│   ├── StatusBadge.tsx
+│   ├── SummaryCards.tsx
+│   └── UploadZone.tsx
+│
+├── types/
+│
+└── page.tsx
+```
+
+---
+
+## 🚀 Installation
+
+Clone the repository
+
+```bash
+git clone https://github.com/your-username/ai-crm-importer.git
+```
+
+Move into the project
+
+```bash
+cd ai-crm-importer
+```
+
+Install dependencies
+
+```bash
+npm install
+```
+
+or
+
+```bash
+pnpm install
+```
+
+Start the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 📥 Usage
 
-To learn more about Next.js, take a look at the following resources:
+### 1. Upload CSV
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Drag & drop a CSV file
+- Or click **Browse Files**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+### 2. Preview
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Review the uploaded CSV before import.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+### 3. Confirm
+
+Click **Confirm Import** to begin processing.
+
+---
+
+### 4. AI Processing
+
+The importer will
+
+- Parse CSV
+- Map fields into CRM format
+- Validate records
+- Skip invalid entries
+
+---
+
+### 5. Results
+
+After processing you'll see
+
+- Import Summary
+- Imported Records
+- Skipped Records
+- Success Rate
+
+---
+
+## 📊 Supported CSV
+
+The importer accepts standard **CSV (.csv)** files.
+
+Example:
+
+| Name | Email | Phone | Company |
+|------|-------|--------|----------|
+| John Doe | john@gmail.com | 9876543210 | ABC Pvt Ltd |
+
+---
+
+## 🎨 UI Components
+
+- Upload Zone
+- Confirmation Dialog
+- Progress Indicator
+- Summary Cards
+- Preview Table
+- Result Table
+- Search Bar
+- Status Badge
+- Error Alerts
+- Empty State
+
+---
+
+## 📱 Responsive Design
+
+The application is fully responsive and optimized for
+
+- 📱 Mobile
+- 📱 Tablet
+- 💻 Laptop
+- 🖥 Desktop
+
+---
+
+## ⚡ Performance
+
+- Client-side CSV parsing
+- Efficient table rendering
+- Lazy UI updates
+- Optimized React components
+- Fast file uploads
+
+---
+
+## 📦 Dependencies
+
+```json
+{
+  "next": "^15.x",
+  "react": "^19.x",
+  "typescript": "^5.x",
+  "tailwindcss": "^4.x",
+  "papaparse": "^5.x",
+  "react-dropzone": "^14.x",
+  "lucide-react": "^0.x"
+}
+```
+
+---
+
+## 📸 Screenshots
+
+You can add screenshots here.
+
+```
+screenshots/
+
+home.png
+
+preview.png
+
+summary.png
+
+results.png
+```
+
+---
+
+## Future Improvements
+
+- Export imported data
+- Pagination
+- Dark mode
+- File upload history
+- Authentication
+- Bulk import analytics
+- Multiple file uploads
+- Advanced filtering
+- Sorting
+- Retry skipped records
+
+---
+
+## License
+
+This project was developed as part of the **GrowEasy AI CRM Importer Assignment**.
+
+---
+
+## Author
+
+**Ridham Sharma**
+
+GitHub: https://github.com/Ridham-sharma19
+
+LinkedIn: *(Add your LinkedIn profile)*
+
+---
+
+Made with ❤️ using Next.js + TypeScript + Tailwind CSS
