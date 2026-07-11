@@ -1,65 +1,200 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import Papa from "papaparse";
+
+import UploadBox from "@/app/components/uploadzone";
+import PreviewTable from "@/app/components/previewTable";
+import ConfirmDialog from "@/app/components/confirmDialog";
+import ImportProgress from "@/app/components/importProgress";
+import ResultTable from "@/app/components/resultTable";
+import SkippedRecordsTable from "@/app/components/skipableRecordsTeble";
+import SummaryCards from "@/app/components/summaryCard";
+import EmptyState from "@/app/components/emptyState";
 
 export default function Home() {
+  const [file, setFile] = useState<File | null>(null);
+  const [previewRows, setPreviewRows] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const [message, setMessage] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  const [result, setResult] = useState<any>(null);
+
+  function handleFile(selectedFile: File) {
+    setFile(selectedFile);
+    setResult(null);
+    setMessage(null);
+
+    Papa.parse(selectedFile, {
+      header: true,
+      skipEmptyLines: true,
+      complete: (results) => {
+        setPreviewRows(results.data as any[]);
+      },
+    });
+  }
+
+  async function handleImport() {
+    if (!file) return;
+
+    setLoading(true);
+    setResult(null);
+    setMessage(null);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch("/api/import", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Import failed");
+      }
+
+      setResult(data);
+
+      setMessage({
+        type: "success",
+        text: "Import completed successfully!",
+      });
+    } catch (err: any) {
+      setMessage({
+        type: "error",
+        text: err.message || "Import failed",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function resetAll() {
+    setFile(null);
+    setPreviewRows([]);
+    setResult(null);
+    setMessage(null);
+    setLoading(false);
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <main className="min-h-screen bg-gray-50">
+
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+
+        {/* Header */}
+
+        <div className="mb-8 sm:mb-10">
+
+          <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+            AI CRM CSV Importer
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-500 sm:text-base">
+            Upload a CSV file and let AI intelligently map your data into
+            GrowEasy CRM.
           </p>
+
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+
+        <div className="space-y-8">
+
+          <UploadBox
+            file={file}
+            onFileSelect={handleFile}
+            onRemove={resetAll}
+          />
+
+          {message && (
+            <div
+              className={`rounded-xl border p-4 text-sm font-medium ${
+                message.type === "success"
+                  ? "border-green-200 bg-green-50 text-green-700"
+                  : "border-red-200 bg-red-50 text-red-700"
+              }`}
+            >
+              {message.text}
+            </div>
+          )}
+
+          {previewRows.length > 0 && (
+            <>
+              <PreviewTable rows={previewRows} />
+
+              {/* Buttons */}
+
+              <div className="flex flex-col gap-3 sm:flex-row">
+
+                <button
+                  onClick={() => setShowConfirm(true)}
+                  className="rounded-xl bg-slate-900 px-6 py-3 text-sm font-medium text-white transition hover:bg-black sm:w-auto"
+                >
+                  Confirm Import
+                </button>
+
+                <button
+                  onClick={resetAll}
+                  className="rounded-xl border border-gray-300 bg-white px-6 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 sm:w-auto"
+                >
+                  Reset
+                </button>
+
+              </div>
+            </>
+          )}
+
+          <ConfirmDialog
+            open={showConfirm}
+            totalRecords={previewRows.length}
+            onCancel={() => setShowConfirm(false)}
+            onConfirm={() => {
+              setShowConfirm(false);
+              handleImport();
+            }}
+          />
+
+          {loading && (
+            <ImportProgress
+              currentBatch={1}
+              totalBatches={1}
+              isProcessing={true}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          )}
+
+          {result && (
+            <>
+              <SummaryCards
+                imported={result.imported}
+                skipped={result.skipped}
+              />
+
+              {result.records?.length > 0 ? (
+                <ResultTable rows={result.records} />
+              ) : (
+                <EmptyState
+                  title="No Valid Records"
+                  description="AI couldn't extract any valid CRM records."
+                />
+              )}
+
+              <SkippedRecordsTable
+                rows={result.skippedRecords ?? []}
+              />
+            </>
+          )}
+
         </div>
-      </main>
-    </div>
+
+      </div>
+
+    </main>
   );
 }
